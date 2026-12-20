@@ -24,6 +24,9 @@ test('setup writes codex and gemini settings and is safe to run twice', () => {
   assert.ok(g.mcpServers.other)
   assert.match(g.mcpServers[NAME].args[0], /cli\.js$/)
 
+  const ag = JSON.parse(fs.readFileSync(path.join(home, '.gemini', 'config', 'mcp_config.json'), 'utf8'))
+  assert.match(ag.mcpServers[NAME].args[0], /cli\.js$/)
+
   for (const f of [path.join(home, '.codex', 'AGENTS.md'), path.join(home, '.gemini', 'GEMINI.md')]) {
     const t = fs.readFileSync(f, 'utf8')
     assert.equal(t.split('memory-puzzle-lite:start').length, 2)

@@ -104,6 +104,21 @@ export function setup({ home = os.homedir(), only = null, dryRun = false, log = 
     }
   }
 
+  // Antigravity (app, IDE and the agy CLI that replaced Gemini CLI for personal accounts) reads MCP servers
+  // from ~/.gemini/config/mcp_config.json and global rules from ~/.gemini/GEMINI.md.
+  if (want('antigravity') || want('gemini')) {
+    const dir = path.join(home, '.gemini')
+    const cfg = path.join(dir, 'config', 'mcp_config.json')
+    try {
+      write(cfg, upsertJson(read(cfg), command, args))
+      write(path.join(dir, 'GEMINI.md'), upsertBlock(read(path.join(dir, 'GEMINI.md')), NOTE))
+      log(`Antigravity: ${fwd(cfg)}, GEMINI.md`)
+      done.push('antigravity')
+    } catch (e) {
+      log(`Antigravity: ${fwd(cfg)}를 읽지 못해 건너뛰었어요(${e.message}). README의 설정을 직접 넣어 주세요.`)
+    }
+  }
+
   if (want('claude')) {
     if (runClaude && which('claude')) {
       if (!dryRun) {
