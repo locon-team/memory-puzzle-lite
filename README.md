@@ -41,35 +41,52 @@ Node.js 18 이상이 필요해요. Claude 데스크톱은 Node가 들어 있어�
 2. 파일을 두 번 누르거나, Claude 데스크톱의 설정 > 확장 프로그램 화면에 끌어다 놓고 설치를 눌러요.
 3. 새 채팅에서 "앞으로 보고서는 항상 개조식으로 써 줘. 기억해 둬"라고 말해 보세요.
 
-### Claude Code
+### Claude Code, Codex(GPT), Gemini CLI
+
+터미널에서 한 줄이면 세 곳에 한꺼번에 연결돼요.
 
 ```bash
-claude mcp add memory -s user -- npx -y github:locon-team/memory-puzzle-lite
+npx -y github:locon-team/memory-puzzle-lite setup
 ```
 
-### Codex (GPT)
+윈도우 PowerShell에서 "스크립트를 실행할 수 없으므로" 오류가 나면 `npx` 대신 `npx.cmd`를 써요.
 
-`~/.codex/config.toml`에 더해요.
+이 명령이 하는 일이에요.
+
+1. 서버를 `~/.memory-puzzle-lite-app`에 복사해요. AI 앱은 여기서 `node`로 서버를 켜요.
+2. Claude Code에는 `claude mcp add`로, Codex는 `~/.codex/config.toml`에, Gemini CLI는 `~/.gemini/settings.json`에 서버를 더해요. 다른 설정은 그대로 둬요.
+3. Codex와 Gemini는 서버의 사용 안내를 읽지 않아서, `~/.codex/AGENTS.md`와 `~/.gemini/GEMINI.md`에 기억 쓰는 법을 몇 줄 더해요.
+
+한 곳만 연결하려면 `setup --only codex`처럼 적어요. 다시 돌려도 같은 설정이 두 번 들어가지 않아요. 연결한 뒤에는 앱을 다시 열어요.
+
+Gemini CLI는 처음 여는 폴더마다 "Do you trust the files in this folder?"를 묻는데, 믿는다고 골라야 기억 도구가 켜져요.
+
+<details>
+<summary>직접 설정하기</summary>
+
+`<node>`는 `node` 실행 파일 경로, `<cli.js>`는 내려받은 폴더의 `src/cli.js` 경로예요.
+
+Codex `~/.codex/config.toml`
 
 ```toml
-[mcp_servers.memory]
-command = "npx"
-args = ["-y", "github:locon-team/memory-puzzle-lite"]
+[mcp_servers.memory-puzzle-lite]
+command = '<node>'
+args = ['<cli.js>']
 ```
 
-### Gemini CLI
-
-`~/.gemini/settings.json`에 더해요.
+Gemini CLI `~/.gemini/settings.json`
 
 ```json
-{
-  "mcpServers": {
-    "memory": { "command": "npx", "args": ["-y", "github:locon-team/memory-puzzle-lite"] }
-  }
-}
+{ "mcpServers": { "memory-puzzle-lite": { "command": "<node>", "args": ["<cli.js>"] } } }
 ```
 
-윈도우에서 `npx`를 못 찾으면 `command`를 `npx.cmd`로 바꿔요. 내려받은 폴더에서 바로 쓰려면 `command`를 `node`, `args`를 `["<폴더>/src/cli.js"]`로 적어요.
+Claude Code
+
+```bash
+claude mcp add memory-puzzle-lite -s user -- <node> <cli.js>
+```
+
+</details>
 
 ChatGPT와 Gemini 웹사이트는 내 PC의 폴더에 닿지 못해서 연결할 수 없어요.
 
