@@ -4,7 +4,7 @@ import readline from 'node:readline'
 import { Store } from './store.js'
 import { TOOLS, INSTRUCTIONS, callTool } from './tools.js'
 
-export const VERSION = '0.1.0'
+export const VERSION = '0.2.0'
 const SUPPORTED = ['2025-06-18', '2025-03-26', '2024-11-05']
 
 export function handle(store, msg) {

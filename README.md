@@ -56,6 +56,7 @@ npx -y github:locon-team/memory-puzzle-lite setup
 1. 서버를 `~/.memory-puzzle-lite-app`에 복사해요. AI 앱은 여기서 `node`로 서버를 켜요.
 2. Claude Code에는 `claude mcp add`로, Codex는 `~/.codex/config.toml`에, Antigravity는 `~/.gemini/config/mcp_config.json`에, Gemini CLI는 `~/.gemini/settings.json`에 서버를 더해요. 다른 설정은 그대로 둬요.
 3. Codex와 Gemini는 서버의 사용 안내를 읽지 않아서, `~/.codex/AGENTS.md`와 `~/.gemini/GEMINI.md`에 기억 쓰는 법을 몇 줄 더해요.
+4. 기억 도구는 이 PC의 기억 폴더만 읽고 써서, Codex와 Antigravity가 쓸 때마다 승인을 묻지 않게 해 둬요(Codex `default_tools_approval_mode`, Antigravity `~/.gemini/antigravity-cli/settings.json`의 `mcp(memory-puzzle-lite/*)` 허용 규칙).
 
 한 곳만 연결하려면 `setup --only codex`처럼 적어요. 다시 돌려도 같은 설정이 두 번 들어가지 않아요. 연결한 뒤에는 앱을 다시 열어요.
 
@@ -74,6 +75,7 @@ Codex `~/.codex/config.toml`
 [mcp_servers.memory-puzzle-lite]
 command = '<node>'
 args = ['<cli.js>']
+default_tools_approval_mode = 'approve'
 ```
 
 Antigravity `~/.gemini/config/mcp_config.json`, Gemini CLI `~/.gemini/settings.json`

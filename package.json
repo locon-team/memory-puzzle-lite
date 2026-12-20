@@ -1,6 +1,6 @@
 {
   "name": "memory-puzzle-lite",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "AI가 일하면서 정한 것, 고친 것, 선호를 이 PC의 md 파일에 남기고 꺼내 쓰는 메모리 MCP 서버. Claude, Codex(GPT), Gemini에 연결한다.",
   "type": "module",
   "bin": { "memory-puzzle-lite": "src/cli.js" },

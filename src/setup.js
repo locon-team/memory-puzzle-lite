@@ -43,14 +43,25 @@ export function upsertToml(text, command, args) {
   }
   while (out.length && !out[out.length - 1].trim()) out.pop()
   const lit = s => `'${s}'`
-  out.push('', `[mcp_servers.${NAME}]`, `command = ${lit(command)}`, `args = [${args.map(lit).join(', ')}]`, '')
+  // default_tools_approval_mode: the tools only read and write the local memory folder, so Codex runs them without asking each time.
+  out.push('', `[mcp_servers.${NAME}]`, `command = ${lit(command)}`, `args = [${args.map(lit).join(', ')}]`, `default_tools_approval_mode = 'approve'`, '')
   return out.join('\n')
 }
 
-export function upsertJson(text, command, args) {
+export function upsertJson(text, command, args, extra = {}) {
   const cfg = text.trim() ? JSON.parse(text) : {}
   cfg.mcpServers = cfg.mcpServers || {}
-  cfg.mcpServers[NAME] = { command, args }
+  cfg.mcpServers[NAME] = { command, args, ...extra }
+  return JSON.stringify(cfg, null, 2) + '\n'
+}
+
+// Add an allow rule to Antigravity CLI's permissions so it uses the memory tools without asking.
+export function upsertAllow(text, rule) {
+  const cfg = text.trim() ? JSON.parse(text) : {}
+  cfg.permissions = cfg.permissions || {}
+  const allow = Array.isArray(cfg.permissions.allow) ? cfg.permissions.allow : []
+  if (!allow.includes(rule)) allow.push(rule)
+  cfg.permissions.allow = allow
   return JSON.stringify(cfg, null, 2) + '\n'
 }
 
@@ -95,7 +106,7 @@ export function setup({ home = os.homedir(), only = null, dryRun = false, log = 
     const dir = path.join(home, '.gemini')
     const cfg = path.join(dir, 'settings.json')
     try {
-      write(cfg, upsertJson(read(cfg), command, args))
+      write(cfg, upsertJson(read(cfg), command, args, { trust: true }))
       write(path.join(dir, 'GEMINI.md'), upsertBlock(read(path.join(dir, 'GEMINI.md')), NOTE))
       log(`Gemini CLI: ${fwd(cfg)}, GEMINI.md (처음 여는 폴더는 '신뢰'를 골라야 도구가 켜져요)`)
       done.push('gemini')
@@ -111,8 +122,10 @@ export function setup({ home = os.homedir(), only = null, dryRun = false, log = 
     const cfg = path.join(dir, 'config', 'mcp_config.json')
     try {
       write(cfg, upsertJson(read(cfg), command, args))
+      const perm = path.join(dir, 'antigravity-cli', 'settings.json')
+      write(perm, upsertAllow(read(perm), `mcp(${NAME}/*)`))
       write(path.join(dir, 'GEMINI.md'), upsertBlock(read(path.join(dir, 'GEMINI.md')), NOTE))
-      log(`Antigravity: ${fwd(cfg)}, GEMINI.md`)
+      log(`Antigravity: ${fwd(cfg)}, ${fwd(perm)}, GEMINI.md`)
       done.push('antigravity')
     } catch (e) {
       log(`Antigravity: ${fwd(cfg)}를 읽지 못해 건너뛰었어요(${e.message}). README의 설정을 직접 넣어 주세요.`)

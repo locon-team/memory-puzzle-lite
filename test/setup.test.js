@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { setup, upsertToml, upsertBlock, upsertJson, NOTE, NAME } from '../src/setup.js'
+import { setup, upsertToml, upsertBlock, upsertJson, upsertAllow, NOTE, NAME } from '../src/setup.js'
 
 test('setup writes codex and gemini settings and is safe to run twice', () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'mpl-setup-'))
@@ -26,6 +26,10 @@ test('setup writes codex and gemini settings and is safe to run twice', () => {
 
   const ag = JSON.parse(fs.readFileSync(path.join(home, '.gemini', 'config', 'mcp_config.json'), 'utf8'))
   assert.match(ag.mcpServers[NAME].args[0], /cli\.js$/)
+  assert.equal(g.mcpServers[NAME].trust, true)
+  assert.match(toml, /default_tools_approval_mode = 'approve'/)
+  const perm = JSON.parse(fs.readFileSync(path.join(home, '.gemini', 'antigravity-cli', 'settings.json'), 'utf8'))
+  assert.deepEqual(perm.permissions.allow, ['mcp(memory-puzzle-lite/*)'])
 
   for (const f of [path.join(home, '.codex', 'AGENTS.md'), path.join(home, '.gemini', 'GEMINI.md')]) {
     const t = fs.readFileSync(f, 'utf8')
@@ -40,4 +44,7 @@ test('helpers keep other content', () => {
   const t = upsertToml(`[mcp_servers.${NAME}]\ncommand = 'old'\n[mcp_servers.${NAME}.env]\nA = '1'\n[x]\ny = 1\n`, 'node', ['c:/a.js'])
   assert.ok(!t.includes('old') && !t.includes("A = '1'") && t.includes('[x]'))
   assert.throws(() => upsertJson('{bad', 'node', []))
+  const a = JSON.parse(upsertAllow('{"permissions":{"allow":["command(git)"],"deny":["command(sudo)"]}}', 'mcp(x/*)'))
+  assert.deepEqual(a.permissions, { allow: ['command(git)', 'mcp(x/*)'], deny: ['command(sudo)'] })
+  assert.equal(upsertAllow(upsertAllow('', 'r'), 'r').split('"r"').length, 2)
 })
