@@ -1,0 +1,18 @@
+{
+  "name": "memory-puzzle-lite",
+  "version": "0.1.0",
+  "description": "AI가 일하면서 정한 것, 고친 것, 선호를 이 PC의 md 파일에 남기고 꺼내 쓰는 메모리 MCP 서버. Claude, Codex(GPT), Gemini에 연결한다.",
+  "type": "module",
+  "bin": { "memory-puzzle-lite": "src/cli.js" },
+  "main": "src/server.js",
+  "files": ["src", "manifest.json", "icon.png", "LICENSE.md"],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "node scripts/build-mcpb.mjs"
+  },
+  "engines": { "node": ">=18" },
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "author": "LOCON (https://locon.kr)",
+  "repository": { "type": "git", "url": "https://github.com/locon-team/memory-puzzle-lite.git" },
+  "keywords": ["mcp", "memory", "claude", "codex", "gemini", "markdown"]
+}

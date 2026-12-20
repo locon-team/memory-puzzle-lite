@@ -1,0 +1,34 @@
+{
+  "manifest_version": "0.3",
+  "name": "memory-puzzle-lite",
+  "display_name": "메모리 퍼즐 라이트",
+  "version": "0.1.0",
+  "description": "AI가 일하면서 정한 것, 고친 것, 선호를 이 PC의 md 파일에 남기고 꺼내 쓴다.",
+  "long_description": "업무, 파일, 채널마다 md 파일 하나(조각)로 기억을 나눠 두고, 지금 일에 맞는 조각만 꺼내 쓴다. 기억은 이 PC의 ~/.memory-puzzle-lite 폴더에만 있고 어디에도 보내지 않는다. 같은 폴더를 Claude Code, Codex(GPT), Gemini CLI에도 연결하면 모든 AI가 같은 기억을 쓴다.",
+  "author": { "name": "LOCON", "url": "https://locon.kr" },
+  "homepage": "https://github.com/locon-team/memory-puzzle-lite",
+  "repository": { "type": "git", "url": "https://github.com/locon-team/memory-puzzle-lite.git" },
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "src/cli.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/src/cli.js"]
+    }
+  },
+  "tools": [
+    { "name": "recall", "description": "기억 찾기. 비우면 늘 지킬 것과 조각 목록" },
+    { "name": "read_piece", "description": "조각 하나의 기억 모두 읽기" },
+    { "name": "remember", "description": "기억 한 줄 남기기" },
+    { "name": "update", "description": "기억 고치기" },
+    { "name": "move", "description": "기억을 다른 조각으로 옮기기" },
+    { "name": "forget", "description": "기억 지우기 또는 바뀜으로 남기기" },
+    { "name": "restore", "description": "지운 기억 되살리기" }
+  ],
+  "compatibility": {
+    "platforms": ["win32", "darwin", "linux"],
+    "runtimes": { "node": ">=18.0.0" }
+  }
+}
